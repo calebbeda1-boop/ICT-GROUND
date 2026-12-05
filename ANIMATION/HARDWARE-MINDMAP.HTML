@@ -1,0 +1,208 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hardware Mind Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#17252f;--mute:#4d606c;--line:#cfdae1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a21;--card:#17242d;--ink:#e6eef3;--mute:#a9bbc6;--line:#2d4250}}
+:root[data-theme="dark"]{--bg:#101a21;--card:#17242d;--ink:#e6eef3;--mute:#a9bbc6;--line:#2d4250}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.35 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+.bar{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 12px}
+.bar span{margin-right:auto;font-size:13px;color:var(--mute)}
+.bar button{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.bar button:active{transform:scale(.96)}
+#canvas{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border-top:1px solid var(--line);overscroll-behavior:contain}
+.inner{position:relative;width:max-content;min-width:100%;padding:28px 40px 40px 16px}
+svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+svg path{fill:none;stroke-width:2;stroke-linecap:round}
+ul{list-style:none;margin:0;padding:0}
+li.node{display:flex;align-items:center}
+.kids{display:none;flex-direction:column;margin-left:46px}
+li.open>.kids{display:flex;animation:in .28s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.self{all:unset;box-sizing:border-box;position:relative;display:block;max-width:250px;min-width:70px;margin:5px 0;padding:8px 26px 7px 2px;border-bottom:2px solid hsl(var(--h) 55% 50%);font-weight:400;line-height:1.3}
+button.self{cursor:pointer;font-weight:700}
+button.self:focus-visible{outline:3px solid hsl(var(--h) 70% 50%);outline-offset:2px;border-radius:6px}
+.leafself{font-size:14px;color:var(--mute);max-width:290px;padding-right:12px}
+.dot{position:absolute;right:-12px;bottom:-13px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;line-height:1;color:#fff;background:hsl(var(--h) 62% 44%);border:3px solid hsl(var(--h) 62% 44%);transition:transform .2s,background .2s,color .2s;z-index:2}
+.dot::after{content:"";position:absolute;inset:-12px}
+li.open>.self>.dot{background:var(--card);color:hsl(var(--h) 62% 38%)}
+button.self:active .dot{transform:scale(.8)}
+.root>.self{font-size:18px;max-width:230px;padding-bottom:10px}
+.root>.self .dot{width:30px;height:30px;right:-15px;bottom:-16px;font-size:13px}
+.hint>.self>.dot{animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 hsl(var(--h) 70% 50%/.65)}100%{box-shadow:0 0 0 20px hsl(var(--h) 70% 50%/0)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><span>Tap a dot to open it. Drag to move around. Designed by Mr. BEDA</span><button id="ex">Expand all</button><button id="co">Collapse all</button></div>
+<div id="canvas"><div class="inner" id="inner"><svg id="svg"></svg><ul id="tree"></ul></div></div>
+<script>
+const D=["Hardware – Chapter 3 (Sections 3.1 to 3.10)",
+["3.1 The CPU",
+ ["What is the CPU?","Central Processing Unit: the “brain” of the computer","Processes instructions and data","Found in computers, phones, tablets, game consoles, TVs and cars"],
+ ["CPU or microprocessor?","Microprocessor: a CPU built on a single tiny chip","Today most CPUs are microprocessors"],
+ ["General-purpose or embedded?","General-purpose: does many jobs, e.g. laptop, phone","Embedded system: one dedicated job, e.g. washing machine, microwave, traffic light","Example: a microwave only heats food; it cannot run games"],
+ ["Smart devices and IoT","Internet of Things: everyday devices connected to the internet","Example: a smart fridge that tells you when milk runs out","Example: a smart thermostat controlled from your phone"],
+ ["Von Neumann architecture","Instructions and data are stored together in the main memory","The CPU fetches both from the same RAM","Named after John von Neumann"],
+ ["Fetch–decode–execute cycle","The CPU repeats three stages again and again","1. Fetch the instruction from RAM","2. Decode it so the CPU understands it","3. Execute it (carry it out)","Happens billions of times every second"]],
+["3.2 The Fetch Stage",
+ ["Step 0: data goes into RAM first","Programs and data are copied from storage into RAM","The CPU can only work with what is in RAM"],
+ ["Addresses","Every box (location) in RAM has an address","Example: address 100 holds the instruction ADD 4","The CPU uses the address to find the instruction"],
+ ["PC: Program Counter","Holds the address of the next instruction","Example: PC = 100","Goes up by 1 after each fetch"],
+ ["MAR: Memory Address Register","Holds the address that is about to be read","The address is copied here from the PC"],
+ ["MDR: Memory Data Register","Holds the data or instruction just fetched from RAM","It is the “delivery box” between RAM and CPU"],
+ ["CIR: Current Instruction Register","Holds the instruction that is being decoded and executed","Example: CIR = ADD 4"],
+ ["Buses","Address bus: carries addresses (one way, CPU to RAM)","Data bus: carries data and instructions (both ways)","Control bus: carries control signals (e.g. read, write)"],
+ ["The five fetch steps","1. PC copies its address to the MAR","2. Address goes along the address bus to RAM","3. The instruction comes back along the data bus to the MDR","4. MDR copies it to the CIR","5. PC increases by 1"]],
+["3.3 and 3.4 Decode and Execute",
+ ["Decode (3.3)","The control unit (CU) reads the instruction in the CIR","It uses the instruction set to work out its meaning","Example: ADD 4 means “add the number 4”"],
+ ["Execute (3.4)","The CU sends signals along the control bus","The ALU does the calculation or logic","The result is stored in the ACC","Example: ACC holds 3, ADD 4 gives 7 in the ACC"],
+ ["CPU components","CU: manages everything, decodes instructions","ALU: Arithmetic Logic Unit, does maths and logic","ACC: Accumulator, stores results of the ALU","PC, MAR, MDR, CIR: the registers used in fetch"],
+ ["Class act: ADD 5 + 3","One student is each part: PC, MAR, MDR, CIR, CU, ALU, ACC, RAM and the buses","Follow fetch, decode, execute with cards","Final answer 8 is placed in the ACC"],
+ ["Memory trick","PC = bookmark, MAR = address on an envelope, MDR = the parcel","CU = manager, ALU = calculator, ACC = notepad"]],
+["3.5 CPU Performance",
+ ["What is performance?","How fast the CPU can process instructions","Three factors: cores, clock speed and cache"],
+ ["Factor 1: number of cores","A core is a mini-CPU inside the CPU","More cores = more tasks done at the same time","Example: a quad-core can run 4 tasks at once","Useful for multitasking, e.g. music, browser and game together"],
+ ["Factor 2: clock speed","Number of cycles per second, measured in hertz","1 GHz = 1 billion cycles per second","Example: 3.2 GHz = 3.2 billion cycles each second","Higher clock speed = faster (more instructions per second)"],
+ ["Clock speed and cores together","Total cycles per second = clock speed × number of cores","Example: 2.0 GHz × 4 cores = 8 billion cycles per second","More cores do not help if a program cannot be split up"],
+ ["Overclocking","Running the CPU faster than the maker set it","Gives more speed, but makes more heat and may damage the CPU"],
+ ["Factor 3: cache","Very small, very fast memory inside or next to the CPU","Stores data and instructions used often","Bigger cache = CPU waits less for RAM","Example: desk (cache), cupboard (RAM), library (storage)"]],
+["3.6 Input and Output Devices",
+ ["Input devices","Send data into the computer","Keyboard, optical mouse, touch screen","Digital camera, microphone","Barcode scanner, QR code scanner","2D scanner (flat) and 3D scanner (objects)"],
+ ["How some input devices work","Optical mouse: LED light and a sensor track movement","Barcode scanner: laser reflects off black and white lines","QR code scanner: camera reads the square pattern","Touch screen: senses where your finger touches (e.g. capacitive)"],
+ ["Output devices","Show or give out data from the computer","Screens (LCD, LED) and projectors","Printers: inkjet, laser, 3D printer","Speakers","Actuators: parts that make something move, e.g. motor, lock, valve"],
+ ["Input or output?","Input = data goes in. Output = information comes out","Touch screen can be both","Example: a cinema desk uses a barcode scanner (input) and a receipt printer (output)"]],
+["3.6 Sensors",
+ ["What is a sensor?","Measures a physical quantity in the real world","Sends the data to the computer as an input","Data is analogue, converted to digital (ADC) for the computer"],
+ ["Automated systems","Sensor sends readings to the computer","Computer compares them with a stored value","Computer sends a signal to an actuator","Example: too hot → temperature sensor → computer → fan switches on"],
+ ["When do sensors capture data?","At regular time intervals, or continuously","Example: a greenhouse checks temperature every minute"],
+ ["Acoustic, accelerometer, flow","Acoustic: sound, e.g. window break alarm","Accelerometer: movement and tilt, e.g. phone screen rotates, airbag in a crash","Flow: how fast liquid or gas moves, e.g. water pipe"],
+ ["Gas, humidity, infra-red","Gas: dangerous gases, e.g. carbon monoxide alarm","Humidity: moisture in the air, e.g. art gallery, greenhouse","Infra-red: heat or movement, e.g. burglar alarm"],
+ ["Level, light, magnetic field","Level: how full something is, e.g. water tank","Light: brightness, e.g. street lights switch on at night","Magnetic field: e.g. door or window open alarm, mobile phone compass"],
+ ["Moisture, pH, pressure","Moisture: water in soil, e.g. automatic watering on a farm","pH: acidity, e.g. swimming pool or river water","Pressure: e.g. weather station, pressure pad alarm"],
+ ["Proximity, temperature","Proximity: how close an object is, e.g. factory robot stops near a person, car parking sensor","Temperature: heat, e.g. oven, central heating, fridge"],
+ ["Which sensor? Quick guide","Heat → temperature","Brightness → light","Acidity → pH","Soil water → moisture","Door open → magnetic field","Tank full → level","Gas leak → gas","Break-in noise → acoustic"],
+ ["Automated greenhouse","Temperature sensor: opens windows when too hot","Moisture sensor: waters the plants","Light sensor: switches lamps on at night","Humidity sensor: controls the sprayers"]],
+["3.7 Data Storage",
+ ["Primary storage","Directly accessed by the CPU","RAM and ROM","Faster, smaller, more expensive per GB"],
+ ["RAM: Random Access Memory","Temporary working space for programs and data in use","Volatile: loses its data when the power is off","Can be read and written","Can be upgraded: add more RAM to run more programs","Example: a whiteboard you can rub out"],
+ ["ROM: Read Only Memory","Permanent; contents are fixed","Non-volatile: keeps data when the power is off","Stores the boot-up instructions (start-up program)","Example: a printed book"],
+ ["RAM vs ROM","RAM: volatile, changes all the time, running programs","ROM: non-volatile, fixed, start-up instructions","Both are primary storage"],
+ ["Secondary storage","Not directly accessed by the CPU","Keeps data for the long term; non-volatile","Larger, cheaper per GB, slower than RAM","Three types: magnetic, optical, solid-state"],
+ ["Magnetic storage (HDD)","Hard Disk Drive with spinning platters coated in magnetic material","Read/write head moves over the platters","Surface split into tracks and sectors","Tiny areas are magnetised north or south = 1 or 0","Cheap and large, but has moving parts that can break"],
+ ["Optical storage","CDs, DVDs and Blu-ray discs","A laser reads pits and lands on the surface","Pit and land reflect light differently = 0 and 1","CD: infra-red laser. DVD: red laser. Blu-ray: blue-violet laser","Uses: films, music, software, backups"],
+ ["Solid-state storage","No moving parts; uses flash memory (NAND and NOR)","SSD, USB flash drive, memory card","Data stored with transistors (cells) that trap electrons","Fast, light, quiet, uses less power, durable","More expensive per GB than an HDD"],
+ ["Compare the three","Magnetic: cheap, big, slow, can break","Optical: portable, low capacity, can scratch","Solid-state: fast, no moving parts, costs more"],
+ ["Example uses","Laptop with SSD for fast start-up","Desktop with HDD for lots of cheap storage","DVD to give films to customers","USB stick to carry homework"]],
+["3.8 Virtual Memory",
+ ["Memory or storage?","Memory (RAM): holds what is being used now","Storage (HDD or SSD): keeps files for the future"],
+ ["What is virtual memory?","Part of the hard drive (secondary storage) used as an extension of the RAM","Used when the RAM is full"],
+ ["Why do we need it?","Many programs open at once need more RAM than there is","Example: Chrome, Word, PowerPoint and a game together on 4 GB of RAM"],
+ ["How it works","Data is split into pages","1. RAM becomes full","2. A page not needed now moves to virtual memory","3. Space is free for the page that is needed","4. Pages move back when they are needed again"],
+ ["Good and bad points","Good: more programs can run","Bad: slower than RAM, because the drive is slower","Too much swapping can make the computer very slow"]],
+["3.9 Cloud Storage",
+ ["What is cloud storage?","Data kept on remote servers, reached through the internet","The servers are owned by a company in data centres","Examples: Google Drive, iCloud, OneDrive"],
+ ["Local or remote","Local: on your own device or in your building","Remote (cloud): on servers far away"],
+ ["Advantages","Access files from any device, anywhere","No need to buy large drives","Company makes backups","Easy to share files and work together"],
+ ["Disadvantages","Needs an internet connection","Subscription cost for large amounts","Hackers could attack the servers","Depends on the company keeping your data safe"],
+ ["Cloud or local?","Cloud: photos on a phone shared with family","Local: a very private file on a USB drive","Cloud: school work that must be opened at home and at school"]],
+["3.10 Network Hardware",
+ ["What is a network?","Computers and devices connected to share data and resources"],
+ ["NIC: Network Interface Card","Lets a device connect to a network","Built into most devices today (wired or wireless)","Has a MAC address set by the manufacturer"],
+ ["MAC address","Media Access Control address","Unique hardware ID of the NIC","Set by the manufacturer and does not change","Written in hexadecimal, e.g. A4-5E-60-D1-8B-2C","Used to identify the device on a network"],
+ ["Router","Connects networks together, e.g. your home network to the internet","Reads the destination address on each data packet","Sends packets the best way to their destination","Home routers often include Wi-Fi"],
+ ["IP address","Internet Protocol address","Given to a device by the network, can change","Used to send data to the right device on the internet"],
+ ["IPv4 and IPv6","IPv4: 32 bits, four numbers 0–255 with dots, e.g. 192.168.1.20","IPv6: 128 bits, eight groups of hexadecimal with colons","IPv6 was made because IPv4 addresses were running out"],
+ ["Static and dynamic IP","Static: stays the same, e.g. a web server","Dynamic: can change each time you connect, e.g. a home phone","Dynamic is cheaper and easier to manage"],
+ ["MAC vs IP","MAC: given by manufacturer, never changes, hardware","IP: given by the network, can change, location on the network"]],
+["Short Forms: Long Forms",
+ "CPU: Central Processing Unit","PC: Program Counter","MAR: Memory Address Register","MDR: Memory Data Register","CIR: Current Instruction Register","CU: Control Unit","ALU: Arithmetic Logic Unit","ACC: Accumulator","RAM: Random Access Memory","ROM: Read Only Memory","HDD: Hard Disk Drive","SSD: Solid State Drive","NIC: Network Interface Card","MAC: Media Access Control","IP: Internet Protocol","GHz: Gigahertz"],
+["Exam Skills",
+ ["Describe the fetch stage","PC to MAR, address bus to RAM, data bus to MDR, MDR to CIR, PC + 1"],
+ ["Calculate performance","Clock speed × cores. Show the working"],
+ ["Choose a sensor","Name the sensor that measures the quantity, then say what the computer does"],
+ ["Explain with a reason","Always add why: “because …” earns the second mark"]]
+];
+
+const tree=document.getElementById('tree'),svg=document.getElementById('svg'),inner=document.getElementById('inner'),canvas=document.getElementById('canvas');
+const all=[];
+function make(node,hue){
+  const li=document.createElement('li');li.className='node';li.style.setProperty('--h',hue);
+  if(typeof node==='string'){
+    const d=document.createElement('div');d.className='self leafself';d.textContent=node;li.appendChild(d);return li;
+  }
+  const kids=node.slice(1);
+  const b=document.createElement('button');b.className='self';b.setAttribute('aria-expanded','false');
+  const t=document.createElement('span');t.textContent=node[0];
+  const dot=document.createElement('span');dot.className='dot';dot.textContent=kids.length;
+  b.append(t,dot);li.appendChild(b);
+  const ul=document.createElement('ul');ul.className='kids';
+  kids.forEach(k=>ul.appendChild(make(k,hue)));
+  li.appendChild(ul);
+  b.onclick=()=>{set(li,!li.classList.contains('open'));if(li.classList.contains('open'))reveal(li);};
+  all.push(li);return li;
+}
+function set(li,open,skip){
+  li.classList.toggle('open',open);
+  li.classList.remove('hint');
+  li.querySelector(':scope>.self').setAttribute('aria-expanded',open);
+  if(!skip)draw();
+}
+function draw(){
+  requestAnimationFrame(()=>{
+    const ir=inner.getBoundingClientRect();
+    svg.setAttribute('width',inner.scrollWidth);svg.setAttribute('height',inner.scrollHeight);
+    let h='';
+    inner.querySelectorAll('li.open').forEach(li=>{
+      const p=li.querySelector(':scope>.self').getBoundingClientRect();
+      const x1=p.right-ir.left,y1=p.bottom-ir.top-1;
+      li.querySelectorAll(':scope>.kids>li>.self').forEach(c=>{
+        const r=c.getBoundingClientRect();
+        const x2=r.left-ir.left,y2=r.bottom-ir.top-1,m=(x1+x2)/2;
+        const hue=getComputedStyle(c).getPropertyValue('--h')||200;
+        h+='<path d="M'+x1+' '+y1+'C'+m+' '+y1+' '+m+' '+y2+' '+x2+' '+y2+'" stroke="hsl('+hue+' 55% 55%)"/>';
+      });
+    });
+    svg.innerHTML=h;
+  });
+}
+function reveal(li){
+  setTimeout(()=>{
+    const cr=canvas.getBoundingClientRect(),s=li.querySelector(':scope>.self').getBoundingClientRect();
+    const k=li.querySelector(':scope>.kids').getBoundingClientRect();
+    let dx=0,dy=0;
+    if(cr.width<700)dx=s.left-cr.left-16;
+    else if(k.right>cr.right-20)dx=Math.min(k.right-cr.right+40,s.left-cr.left-16);
+    const cy=(k.top+k.bottom)/2;
+    if(k.height<cr.height)dy=cy-(cr.top+cr.height/2);else dy=k.top-cr.top-20;
+    canvas.scrollBy({left:dx,top:dy,behavior:'smooth'});
+  },40);
+}
+const root=document.createElement('li');root.className='node root hint';root.style.setProperty('--h',200);
+const rb=document.createElement('button');rb.className='self';rb.setAttribute('aria-expanded','false');
+const rt=document.createElement('span');rt.textContent=D[0];
+const rd=document.createElement('span');rd.className='dot';rd.textContent=D.length-1;
+rb.append(rt,rd);root.appendChild(rb);
+const ru=document.createElement('ul');ru.className='kids';
+D.slice(1).forEach((n,i)=>ru.appendChild(make(n,(i*47+190)%360)));
+root.appendChild(ru);all.push(root);
+rb.onclick=()=>{set(root,!root.classList.contains('open'));if(root.classList.contains('open'))reveal(root);};
+tree.appendChild(root);
+document.getElementById('ex').onclick=()=>{all.forEach(l=>set(l,true,true));draw();};
+document.getElementById('co').onclick=()=>{all.forEach(l=>set(l,false,true));draw();canvas.scrollTo({left:0,top:0,behavior:'smooth'});};
+addEventListener('resize',draw);
+if(document.fonts)document.fonts.ready.then(draw);
+draw();
+</script>
+</body>
+</html>
+
+</body></html>
